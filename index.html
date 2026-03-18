@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pro Wingo UI</title>
+
+<style>
+body { background:#0f172a; color:white; text-align:center; font-family:Arial; }
+.box { padding:15px; margin:10px; border-radius:10px; }
+.big { background:green; }
+.small { background:red; }
+.history { background:#1e293b; margin:5px; padding:10px; border-radius:8px; }
+</style>
+</head>
+
+<body>
+
+<h2>Wingo Live UI</h2>
+
+<h1 id="timer">60</h1>
+<h3 id="period">Period: 1000</h3>
+
+<div class="box" id="result">WAIT...</div>
+<div id="prediction"></div>
+
+<h3>History</h3>
+<div id="history"></div>
+
+<script>
+let time = 60;
+let period = 1000;
+let history = [];
+
+setInterval(() => {
+    time--;
+    document.getElementById("timer").innerText = time;
+
+    if(time <= 0){
+        generate();
+        time = 60;
+        period++;
+    }
+
+    document.getElementById("period").innerText = "Period: " + period;
+
+},1000);
+
+function generate(){
+    let num = Math.floor(Math.random()*10); // 0-9
+    let result = num >=5 ? "BIG" : "SMALL";
+
+    let pred = result === "BIG" ? "SMALL "+(Math.floor(Math.random()*5)) : "BIG "+(5+Math.floor(Math.random()*5));
+
+    let status = Math.random() > 0.5 ? "WIN" : "LOSS";
+
+    let jackpot = (num === 0 || num === 9) ? "💰 JACKPOT" : "";
+
+    document.getElementById("result").innerText = result + " ("+num+")";
+    document.getElementById("result").className = "box " + (result=="BIG"?"big":"small");
+
+    document.getElementById("prediction").innerText = "Next: "+pred;
+
+    // history add
+    history.unshift({
+        period: period,
+        result: result,
+        num: num,
+        status: status,
+        jackpot: jackpot
+    });
+
+    if(history.length > 10) history.pop();
+
+    showHistory();
+}
+
+function showHistory(){
+    let html = "";
+    history.forEach(h => {
+        html += `<div class="history">
+        ${h.period} | ${h.result} (${h.num}) | ${h.status} ${h.jackpot}
+        </div>`;
+    });
+
+    document.getElementById("history").innerHTML = html;
+}
+</script>
+
+</body>
+</html>
